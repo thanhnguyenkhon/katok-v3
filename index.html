@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0b12" />
+  <meta name="description" content="KATOK - trình phát nhạc của bạn" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <title>KATOK Music</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">K</span><span>KATOK</span></div>
+      <button id="accountBtn" class="icon-btn" aria-label="Tài khoản">♙</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div><p class="eyebrow">YOUR MUSIC SPACE</p><h1>Âm nhạc của bạn.<br><span>Theo cách của bạn.</span></h1></div>
+        <div class="hero-orb">♫</div>
+      </section>
+
+      <section class="quick-actions">
+        <button class="action-card primary" id="addFilesBtn"><span class="action-icon">＋</span><b>Thêm nhạc</b><small>Chọn MP3 / âm thanh</small></button>
+        <button class="action-card" id="createPlaylistBtn"><span class="action-icon">▤</span><b>Tạo playlist</b><small>Tối đa 100 danh sách</small></button>
+      </section>
+      <input id="filePicker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple hidden />
+
+      <section class="section-head"><div><p class="eyebrow">YOUR LIBRARY</p><h2>Thư viện nhạc</h2></div><span id="trackCount" class="count">0 bài</span></section>
+      <div id="trackList" class="track-list empty-state">Chưa có bài hát. Chọn “Thêm nhạc” để bắt đầu.</div>
+
+      <section class="section-head playlist-head"><div><p class="eyebrow">COLLECTIONS</p><h2>Playlist</h2></div><button id="newPlaylistSmall" class="text-btn">＋ Tạo mới</button></section>
+      <div id="playlistList" class="playlist-list"></div>
+
+      <section class="section-head"><div><p class="eyebrow">LINK IMPORT</p><h2>Thêm từ đường dẫn</h2></div></section>
+      <div class="link-panel">
+        <input id="mediaUrl" type="url" placeholder="Dán URL âm thanh/video được phép sử dụng..." />
+        <button id="checkUrlBtn">Kiểm tra</button>
+        <p id="urlHelp">KATOK chỉ phát hoặc nhập nguồn có quyền truy cập hợp lệ. Liên kết YouTube/TikTok không tự động chuyển thành MP3.</p>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active"><span>⌂</span>Trang chủ</button>
+      <button class="nav-item" id="navLibrary"><span>♫</span>Thư viện</button>
+      <button class="nav-item" id="navPlaylists"><span>▤</span>Playlist</button>
+      <button class="nav-item" id="navAccount"><span>♙</span>Tài khoản</button>
+    </nav>
+
+    <section id="player" class="player-bar">
+      <div class="mini-art" id="miniArt">♫</div>
+      <div class="now-meta"><b id="nowTitle">Chưa phát nhạc</b><small id="nowArtist">Chọn một bài trong thư viện</small></div>
+      <button id="prevBtn" class="player-control">‹</button>
+      <button id="playBtn" class="play-control">▶</button>
+      <button id="nextBtn" class="player-control">›</button>
+      <audio id="audio" preload="metadata"></audio>
+    </section>
+  </div>
+
+  <dialog id="playlistDialog" class="dialog">
+    <form method="dialog" id="playlistForm">
+      <p class="eyebrow">NEW COLLECTION</p><h2>Tạo playlist</h2>
+      <label for="playlistName">Tên playlist</label>
+      <input id="playlistName" maxlength="40" placeholder="Ví dụ: Nhạc yêu thích" required />
+      <div class="dialog-actions"><button value="cancel" class="secondary">Hủy</button><button id="savePlaylistBtn" value="default" class="primary-btn">Tạo playlist</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="trackDialog" class="dialog">
+    <form method="dialog" id="trackForm">
+      <p class="eyebrow">TRACK DETAILS</p><h2>Thông tin bài hát</h2>
+      <label for="trackTitleInput">Tên bài hát</label><input id="trackTitleInput" maxlength="80" required />
+      <label for="trackArtistInput">Nghệ sĩ</label><input id="trackArtistInput" maxlength="60" placeholder="Không bắt buộc" />
+      <label for="trackCoverInput">Ảnh đại diện (URL ảnh)</label><input id="trackCoverInput" type="url" placeholder="https://..." />
+      <label for="trackPlaylistSelect">Thêm vào playlist</label><select id="trackPlaylistSelect"><option value="">Không thêm</option></select>
+      <div class="dialog-actions"><button value="cancel" class="secondary">Bỏ qua</button><button id="saveTrackBtn" value="default" class="primary-btn">Lưu bài hát</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="accountDialog" class="dialog">
+    <form method="dialog">
+      <p class="eyebrow">KATOK ACCOUNT</p><h2>Đồng bộ tài khoản</h2>
+      <p class="muted">Đăng nhập Google/Facebook/số điện thoại sẽ được tích hợp qua Firebase Authentication sau khi bạn cấu hình dự án riêng.</p>
+      <div class="notice">Bản khởi tạo hiện lưu thư viện trên thiết bị. Đồng bộ đám mây cần cấu hình Firebase và quy tắc bảo mật trước khi phát hành.</div>
+      <div class="dialog-actions"><button value="close" class="primary-btn">Đóng</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

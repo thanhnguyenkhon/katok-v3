@@ -1,0 +1,6 @@
+{
+  "appId": "com.katok.music",
+  "appName": "KATOK",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
